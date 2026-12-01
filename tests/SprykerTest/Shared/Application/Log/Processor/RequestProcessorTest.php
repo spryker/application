@@ -9,8 +9,8 @@ namespace SprykerTest\Shared\Application\Log\Processor;
 
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\UserTransfer;
+use Spryker\Service\UtilSanitize\UtilSanitizeService;
 use Spryker\Shared\Application\Log\Processor\RequestProcessor;
-use Spryker\Shared\Log\Sanitizer\Sanitizer;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -30,8 +30,7 @@ class RequestProcessorTest extends Unit
 {
     public function testInvokeShouldAddRequestInformationToRecordsExtra(): void
     {
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new RequestProcessor($sanitizer);
+        $processor = new RequestProcessor(new UtilSanitizeService(), [], '***');
         $record = [RequestProcessor::RECORD_EXTRA => [], RequestProcessor::RECORD_CONTEXT => []];
         $result = $processor($record);
 
@@ -40,8 +39,7 @@ class RequestProcessorTest extends Unit
 
     public function testWhenRequestInContextSessionIdShouldBeAdded(): void
     {
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new RequestProcessor($sanitizer);
+        $processor = new RequestProcessor(new UtilSanitizeService(), [], '***');
         $record = [
             RequestProcessor::RECORD_EXTRA => [],
             RequestProcessor::RECORD_CONTEXT => [
@@ -55,8 +53,7 @@ class RequestProcessorTest extends Unit
 
     public function testWhenRequestInContextAndUserInSessionUsernameShouldBeAdded(): void
     {
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new RequestProcessor($sanitizer);
+        $processor = new RequestProcessor(new UtilSanitizeService(), [], '***');
         $record = [
             RequestProcessor::RECORD_EXTRA => [],
             RequestProcessor::RECORD_CONTEXT => [
@@ -70,8 +67,7 @@ class RequestProcessorTest extends Unit
 
     public function testWhenRequestInContextItMustBeRemovedAfterProcessing(): void
     {
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new RequestProcessor($sanitizer);
+        $processor = new RequestProcessor(new UtilSanitizeService(), [], '***');
         $record = [
             RequestProcessor::RECORD_EXTRA => [],
             RequestProcessor::RECORD_CONTEXT => [

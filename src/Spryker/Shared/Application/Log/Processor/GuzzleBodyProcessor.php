@@ -8,33 +8,24 @@
 namespace Spryker\Shared\Application\Log\Processor;
 
 use Spryker\Service\UtilEncoding\Model\Json;
-use Spryker\Shared\Log\Sanitizer\SanitizerInterface;
+use Spryker\Service\UtilSanitize\UtilSanitizeServiceInterface;
 
 class GuzzleBodyProcessor
 {
-    /**
-     * @var string
-     */
-    public const EXTRA = 'guzzle-body';
+    public const string EXTRA = 'guzzle-body';
+
+    public const string RECORD_CONTEXT = 'context';
+
+    public const string RECORD_EXTRA = 'extra';
 
     /**
-     * @var string
+     * @param array<string> $sanitizeKeys
      */
-    public const RECORD_CONTEXT = 'context';
-
-    /**
-     * @var string
-     */
-    public const RECORD_EXTRA = 'extra';
-
-    /**
-     * @var \Spryker\Shared\Log\Sanitizer\SanitizerInterface
-     */
-    protected $sanitizer;
-
-    public function __construct(SanitizerInterface $sanitizer)
-    {
-        $this->sanitizer = $sanitizer;
+    public function __construct(
+        protected UtilSanitizeServiceInterface $utilSanitizeService,
+        protected array $sanitizeKeys,
+        protected string $sanitizedValue,
+    ) {
     }
 
     /**
@@ -75,7 +66,7 @@ class GuzzleBodyProcessor
         }
 
         if (is_array($body)) {
-            $body = $this->sanitizer->sanitize($body);
+            $body = $this->utilSanitizeService->sanitizeArray($body, $this->sanitizeKeys, $this->sanitizedValue);
         }
 
         if (is_string($body)) {

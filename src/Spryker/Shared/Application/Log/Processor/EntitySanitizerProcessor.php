@@ -8,41 +8,29 @@
 namespace Spryker\Shared\Application\Log\Processor;
 
 use Propel\Runtime\ActiveRecord\ActiveRecordInterface;
-use Spryker\Shared\Log\Sanitizer\SanitizerInterface;
+use Spryker\Service\UtilSanitize\UtilSanitizeServiceInterface;
 
 /**
  * @deprecated Use {@link \Spryker\Zed\Propel\Communication\Plugin\Log\EntityProcessorPlugin} instead.
  */
 class EntitySanitizerProcessor
 {
-    /**
-     * @var string
-     */
-    public const EXTRA = 'entity';
+    public const string EXTRA = 'entity';
+
+    public const string CONTEXT_KEY = 'entity';
+
+    public const string RECORD_CONTEXT = 'context';
+
+    public const string RECORD_EXTRA = 'extra';
 
     /**
-     * @var string
+     * @param array<string> $sanitizeKeys
      */
-    public const CONTEXT_KEY = 'entity';
-
-    /**
-     * @var string
-     */
-    public const RECORD_CONTEXT = 'context';
-
-    /**
-     * @var string
-     */
-    public const RECORD_EXTRA = 'extra';
-
-    /**
-     * @var \Spryker\Shared\Log\Sanitizer\SanitizerInterface
-     */
-    protected $sanitizer;
-
-    public function __construct(SanitizerInterface $sanitizer)
-    {
-        $this->sanitizer = $sanitizer;
+    public function __construct(
+        protected UtilSanitizeServiceInterface $utilSanitizeService,
+        protected array $sanitizeKeys,
+        protected string $sanitizedValue,
+    ) {
     }
 
     /**
@@ -59,7 +47,7 @@ class EntitySanitizerProcessor
 
         $contextData = $entity->toArray();
         $contextData['class'] = get_class($entity);
-        $sanitizedData = $this->sanitizer->sanitize($contextData);
+        $sanitizedData = $this->utilSanitizeService->sanitizeArray($contextData, $this->sanitizeKeys, $this->sanitizedValue);
 
         if (is_array($record)) {
             $record[static::RECORD_EXTRA][static::EXTRA] = $sanitizedData;

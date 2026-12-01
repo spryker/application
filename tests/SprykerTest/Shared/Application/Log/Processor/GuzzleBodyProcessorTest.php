@@ -8,8 +8,8 @@
 namespace SprykerTest\Shared\Application\Log\Processor;
 
 use Codeception\Test\Unit;
+use Spryker\Service\UtilSanitize\UtilSanitizeService;
 use Spryker\Shared\Application\Log\Processor\GuzzleBodyProcessor;
-use Spryker\Shared\Log\Sanitizer\Sanitizer;
 
 /**
  * Auto-generated group annotations
@@ -26,8 +26,7 @@ class GuzzleBodyProcessorTest extends Unit
 {
     public function testInvokeShouldAddGuzzleBodyToRecordsExtra(): void
     {
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new GuzzleBodyProcessor($sanitizer);
+        $processor = new GuzzleBodyProcessor(new UtilSanitizeService(), [], '***');
         $record = ['extra' => [], 'context' => [GuzzleBodyProcessor::EXTRA => 'guzzle body string']];
         $result = $processor($record);
 
@@ -36,8 +35,7 @@ class GuzzleBodyProcessorTest extends Unit
 
     public function testInvokeWithoutGuzzleBodyShouldNotAddToRecordsExtra(): void
     {
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new GuzzleBodyProcessor($sanitizer);
+        $processor = new GuzzleBodyProcessor(new UtilSanitizeService(), [], '***');
         $record = ['extra' => [], 'context' => []];
         $result = $processor($record);
 
@@ -54,8 +52,7 @@ class GuzzleBodyProcessorTest extends Unit
      */
     public function testInvokeWithDifferentGuzzleBody($body, array $expected): void
     {
-        $sanitizer = new Sanitizer(['replace'], '***');
-        $processor = new GuzzleBodyProcessor($sanitizer);
+        $processor = new GuzzleBodyProcessor(new UtilSanitizeService(), ['replace'], '***');
         $record = ['extra' => [], 'context' => [GuzzleBodyProcessor::EXTRA => $body]];
         $result = $processor($record);
 

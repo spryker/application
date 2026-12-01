@@ -8,8 +8,8 @@
 namespace SprykerTest\Shared\Application\Log\Processor;
 
 use Codeception\Test\Unit;
+use Spryker\Service\UtilSanitize\UtilSanitizeService;
 use Spryker\Shared\Application\Log\Processor\EntitySanitizerProcessor;
-use Spryker\Shared\Log\Sanitizer\Sanitizer;
 use SprykerTest\Shared\Application\Log\Processor\Fixtures\Entity;
 
 /**
@@ -38,8 +38,7 @@ class EntitySanitizerProcessorTest extends Unit
         $filterFields = [
             'first_name',
         ];
-        $sanitizer = new Sanitizer($filterFields, '***');
-        $processor = new EntitySanitizerProcessor($sanitizer);
+        $processor = new EntitySanitizerProcessor(new UtilSanitizeService(), $filterFields, '***');
         $result = $processor($record);
 
         $this->assertArrayHasKey(EntitySanitizerProcessor::EXTRA, $result['extra']);
@@ -58,8 +57,7 @@ class EntitySanitizerProcessorTest extends Unit
     public function testIfContextDoesNotContainEntityDoNothing(): void
     {
         $record = ['message' => 'message', 'context' => ''];
-        $sanitizer = new Sanitizer([], '***');
-        $processor = new EntitySanitizerProcessor($sanitizer);
+        $processor = new EntitySanitizerProcessor(new UtilSanitizeService(), [], '***');
         $result = $processor($record);
 
         $this->assertSame($record, $result);

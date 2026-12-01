@@ -13,6 +13,7 @@ use Monolog\Handler\FilterHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
+use Spryker\Service\Kernel\Locator;
 use Spryker\Shared\Application\Log\Processor\EntitySanitizerProcessor;
 use Spryker\Shared\Application\Log\Processor\EnvironmentProcessor;
 use Spryker\Shared\Application\Log\Processor\GuzzleBodyProcessor;
@@ -22,7 +23,6 @@ use Spryker\Shared\Application\Log\Processor\ServerProcessor;
 use Spryker\Shared\Config\Config;
 use Spryker\Shared\Log\Config\LoggerConfigInterface;
 use Spryker\Shared\Log\LogConstants;
-use Spryker\Shared\Log\Sanitizer\Sanitizer;
 
 class SprykerLoggerConfig implements LoggerConfigInterface
 {
@@ -55,19 +55,19 @@ class SprykerLoggerConfig implements LoggerConfigInterface
      */
     public function getProcessors()
     {
-        $sanitizer = new Sanitizer(
-            Config::get(LogConstants::LOG_SANITIZE_FIELDS, []),
-            Config::get(LogConstants::LOG_SANITIZED_VALUE, '***'),
-        );
+        /** @phpstan-ignore method.notFound */
+        $utilSanitizeService = Locator::getInstance()->utilSanitize()->service();
+        $sanitizeKeys = Config::get(LogConstants::LOG_SANITIZE_FIELDS, []);
+        $sanitizedValue = Config::get(LogConstants::LOG_SANITIZED_VALUE, '***');
 
         return [
             new PsrLogMessageProcessor(),
-            new EntitySanitizerProcessor($sanitizer),
+            new EntitySanitizerProcessor($utilSanitizeService, $sanitizeKeys, $sanitizedValue),
             new EnvironmentProcessor(),
             new ServerProcessor(),
-            new RequestProcessor($sanitizer),
+            new RequestProcessor($utilSanitizeService, $sanitizeKeys, $sanitizedValue),
             new ResponseProcessor(),
-            new GuzzleBodyProcessor($sanitizer),
+            new GuzzleBodyProcessor($utilSanitizeService, $sanitizeKeys, $sanitizedValue),
         ];
     }
 

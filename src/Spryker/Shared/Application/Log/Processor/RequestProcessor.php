@@ -8,7 +8,7 @@
 namespace Spryker\Shared\Application\Log\Processor;
 
 use Spryker\Service\UtilNetwork\UtilNetworkService;
-use Spryker\Shared\Log\Sanitizer\SanitizerInterface;
+use Spryker\Service\UtilSanitize\UtilSanitizeServiceInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -16,64 +16,34 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class RequestProcessor
 {
-    /**
-     * @var string
-     */
-    public const EXTRA = 'request';
+    public const string EXTRA = 'request';
+
+    public const string CONTEXT_KEY = 'request';
+
+    public const string REQUEST_PARAMS = 'request_params';
+
+    public const string REQUEST_ID = 'requestId';
+
+    public const string SESSION_ID = 'sessionId';
+
+    public const string USERNAME = 'username';
+
+    public const string REQUEST_TYPE = 'type';
+
+    public const string RECORD_CONTEXT = 'context';
+
+    public const string SESSION_KEY_USER = 'user:currentUser';
+
+    public const string RECORD_EXTRA = 'extra';
 
     /**
-     * @var string
+     * @param array<string> $sanitizeKeys
      */
-    public const CONTEXT_KEY = 'request';
-
-    /**
-     * @var string
-     */
-    public const REQUEST_PARAMS = 'request_params';
-
-    /**
-     * @var string
-     */
-    public const REQUEST_ID = 'requestId';
-
-    /**
-     * @var string
-     */
-    public const SESSION_ID = 'sessionId';
-
-    /**
-     * @var string
-     */
-    public const USERNAME = 'username';
-
-    /**
-     * @var string
-     */
-    public const REQUEST_TYPE = 'type';
-
-    /**
-     * @var string
-     */
-    public const RECORD_CONTEXT = 'context';
-
-    /**
-     * @var string
-     */
-    public const SESSION_KEY_USER = 'user:currentUser';
-
-    /**
-     * @var string
-     */
-    public const RECORD_EXTRA = 'extra';
-
-    /**
-     * @var \Spryker\Shared\Log\Sanitizer\SanitizerInterface
-     */
-    protected $sanitizer;
-
-    public function __construct(SanitizerInterface $sanitizer)
-    {
-        $this->sanitizer = $sanitizer;
+    public function __construct(
+        protected UtilSanitizeServiceInterface $utilSanitizeService,
+        protected array $sanitizeKeys,
+        protected string $sanitizedValue,
+    ) {
     }
 
     /**
@@ -134,7 +104,7 @@ class RequestProcessor
      */
     protected function getRequestParams()
     {
-        return $this->sanitizer->sanitize($_REQUEST);
+        return $this->utilSanitizeService->sanitizeArray($_REQUEST, $this->sanitizeKeys, $this->sanitizedValue);
     }
 
     /**
